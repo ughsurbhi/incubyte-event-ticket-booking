@@ -1,7 +1,7 @@
 
 import { Request, Response } from 'express';
 import {
-  createBooking,
+  createBooking,getMyBookings,
   BookingError,
 } from '../services/booking.service';
 import { AuthRequest } from '../middleware/auth.middleware';
@@ -46,5 +46,27 @@ export const createBookingController = async (
     return res.status(500).json({
       message: 'Something went wrong',
     });
+  }
+};
+// export const getMyBookings = async (userId: string) => {
+//   return prisma.booking.findMany({
+//     where: { userId },
+//     include: {
+//       event: true,
+//     },
+//     orderBy: {
+//       bookedAt: 'desc',
+//     },
+//   });
+// };
+
+export const getMyBookingsController = async (req: Request, res: Response) => {
+  try {
+    const authReq = req as AuthRequest;
+    const bookings = await getMyBookings(authReq.user!.userId);
+
+    return res.status(200).json({ bookings });
+  } catch (error) {
+    return res.status(500).json({ message: 'Something went wrong' });
   }
 };

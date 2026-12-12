@@ -63,3 +63,16 @@ export const createBooking = async (data: CreateBookingInput) => {
     return booking;
   });
 };
+
+
+export const getMyBookings = async (userId: string) => {
+  return prisma.booking.findMany({
+    where: { userId },
+    include: {
+      event: true,
+    },
+    orderBy: {
+      bookedAt: 'desc',
+    },
+  });
+};
