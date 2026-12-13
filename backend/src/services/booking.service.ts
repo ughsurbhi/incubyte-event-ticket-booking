@@ -76,3 +76,63 @@ export const getMyBookings = async (userId: string) => {
     },
   });
 };
+
+export const cancelBooking = async (bookingId: string, userId: string) => {
+  return prisma.$transaction(async (tx) => {
+    const booking = await tx.booking.findFirst({
+      where: {
+        id: bookingId,
+        userId,
+      },
+      include: {
+        event: true,
+      },
+    });
+
+    if (!booking) {
+      throw new BookingError('Booking not found', 404);
+    }
+
+    if (booking.status === 'CANCELLED') {
+      throw new BookingError('Booking has already been cancelled', 400);
+    }
+
+    if (booking.event.dateTime <= new Date()) {
+      throw new BookingError(
+        'Cannot cancel a booking after the event has started',
+        400
+      );
+    }
+
+    const result = await tx.booking.updateMany({
+      where: {
+        id: bookingId,
+        userId,
+        status: 'CONFIRMED',
+      },
+      data: {
+        status: 'CANCELLED',
+      },
+    });
+
+    if (result.count === 0) {
+      throw new BookingError('Booking has already been cancelled', 400);
+    }
+
+    await tx.event.update({
+      where: {
+        id: booking.eventId,
+      },
+      data: {
+        availableSeats: {
+          increment: booking.tickets,
+        },
+      },
+    });
+
+    return tx.booking.findUniqueOrThrow({
+      where: { id: bookingId },
+      include: { event: true },
+    });
+  });
+};
