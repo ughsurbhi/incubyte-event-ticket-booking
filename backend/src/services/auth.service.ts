@@ -2,7 +2,7 @@ import prisma from '../config/prisma';
 //import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 //import jwt from 'jsonwebtoken';
-
+import { getJwtSecret } from '../config/jwt';
 //const prisma = new PrismaClient();
 
 interface RegisterInput {
@@ -35,7 +35,7 @@ export const loginUser = async (email: string, password: string) => {
       userId: user.id,
       role: user.role,
     },
-    process.env.JWT_SECRET || 'development-only-secret',
+    getJwtSecret(),
     { expiresIn: '1h' }
   );
 

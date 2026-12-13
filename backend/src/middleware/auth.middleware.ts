@@ -1,7 +1,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-
+import { getJwtSecret } from '../config/jwt';
 export interface AuthRequest extends Request {
   user?: {
     userId: string;
@@ -27,7 +27,7 @@ export const authenticate = (
   try {
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET || 'development-only-secret'
+      getJwtSecret()
     ) as AuthRequest['user'];
 
     if (!decoded?.userId || !decoded.role) {
